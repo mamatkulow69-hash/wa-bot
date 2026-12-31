@@ -11,6 +11,7 @@ async function startBot() {
     const { state, saveCreds } = await useMultiFileAuthState('auth_info');
     const sock = makeWASocket({ auth: state, logger: pino({ level: 'silent' }) });
     sock.ev.on('creds.update', saveCreds);
+    if (!state.creds.registered) { setTimeout(async () => { try { const code = await sock.requestPairingCode(process.env.PHONE); console.log('PAIRING CODE:', code); } catch (e) { console.log('PAIR ERROR', e); } }, 3000); }
     sock.ev.on('connection.update', (update) => {
         const { connection, lastDisconnect, qr } = update;
         if (qr) { console.log('SCAN QR:'); qrcode.generate(qr, { small: true }); }
