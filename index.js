@@ -9,7 +9,7 @@ app.get('/', (req, res) => res.send('Bot alive'));
 app.listen(process.env.PORT || 3000);
 async function startBot() {
     const { state, saveCreds } = await useMultiFileAuthState('auth_info');
-    const sock = makeWASocket({ auth: state, logger: pino({ level: 'silent' }) });
+    const sock = makeWASocket({ auth: state, browser: ['Ubuntu', 'Chrome', '20.0.04'], logger: pino({ level: 'silent' }) });
     sock.ev.on('creds.update', saveCreds);
     if (!state.creds.registered) { setTimeout(async () => { try { const code = await sock.requestPairingCode(process.env.PHONE); console.log('PAIRING CODE:', code); } catch (e) { console.log('PAIR ERROR', e); } }, 3000); }
     sock.ev.on('connection.update', (update) => {
